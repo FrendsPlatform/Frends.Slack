@@ -27,7 +27,7 @@ public static class Slack
     /// <returns>
     /// Result {
     ///     bool Success,
-    ///     Messages (list of Message),
+    ///     Messages (list of SlackMessage),
     ///     bool HasMore,
     ///     Error Error { string Message, object AdditionalInfo }
     /// }
@@ -77,11 +77,11 @@ public static class Slack
                 throw new Exception($"Slack API error: {error}");
             }
 
-            var messages = new List<Message>();
+            var messages = new List<SlackMessage>();
 
             foreach (var msg in json["messages"])
             {
-                var mainMessage = new Message
+                var mainMessage = new SlackMessage
                 {
                     Text = msg["text"]?.Value<string>(),
                     Ts = msg["ts"] != null ? Helper.SlackTimestampToDateTime(msg["ts"].Value<string>()) : (DateTime?)null,
@@ -104,7 +104,7 @@ public static class Slack
                         {
                             if (reply["ts"]?.Value<string>() != msg["ts"]?.Value<string>())
                             {
-                                messages.Add(new Message
+                                messages.Add(new SlackMessage
                                 {
                                     Text = reply["text"]?.Value<string>(),
                                     Ts = reply["ts"] != null ? Helper.SlackTimestampToDateTime(reply["ts"].Value<string>()) : (DateTime?)null,
