@@ -40,6 +40,7 @@
         <None Include="FrendsTaskMetadata.json" Pack="true" PackagePath="/">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+        <Content Include="migration.json" PackagePath="/" Pack="true" />
 		<None Include="..\CHANGELOG.md" Pack="true" PackagePath="/" />
     </ItemGroup>
 

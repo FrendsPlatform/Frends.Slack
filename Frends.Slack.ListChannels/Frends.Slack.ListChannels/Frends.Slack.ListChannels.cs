@@ -45,7 +45,7 @@ public static class Slack
                 throw new ArgumentException("Slack token is required", nameof(connection.Token));
 
             var channels = new List<SlackConversation>();
-            var cursor = options.Cursor ?? string.Empty;
+            var cursor = input.Cursor ?? string.Empty;
             var hasMore = false;
 
             using var client = new HttpClient();
@@ -57,7 +57,7 @@ public static class Slack
                 var queryParams = new Dictionary<string, string>
                 {
                     ["exclude_archived"] = options.ExcludeArchived.ToString().ToLowerInvariant(),
-                    ["limit"] = options.Limit.ToString(),
+                    ["limit"] = input.Limit.ToString(),
                 };
 
                 if (!string.IsNullOrEmpty(cursor))
@@ -92,7 +92,7 @@ public static class Slack
 
                 foreach (var ch in json["channels"] ?? Enumerable.Empty<JToken>())
                 {
-                    if (channels.Count >= options.Limit)
+                    if (channels.Count >= input.Limit)
                     {
                         break;
                     }
@@ -108,7 +108,7 @@ public static class Slack
                 cursor = json["response_metadata"]?["next_cursor"]?.Value<string>() ?? string.Empty;
                 hasMore = !string.IsNullOrEmpty(cursor);
 
-                if (channels.Count >= options.Limit)
+                if (channels.Count >= input.Limit)
                     break;
             }
             while (hasMore);
