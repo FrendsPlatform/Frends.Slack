@@ -3,7 +3,8 @@ namespace Frends.Slack.GetUserInfo.Definitions;
 /// <summary>
 /// Represents a Slack user and their basic profile information.
 /// </summary>
-public class SlackMember
+#pragma warning disable FT0004 // User is a DTO, not a task entry point.
+public class User
 {
     /// <summary>
     /// The unique identifier of the Slack user.
@@ -35,3 +36,4 @@ public class SlackMember
     /// <example>john.doe@example.com</example>
     public string Email { get; set; }
 }
+#pragma warning restore FT0004

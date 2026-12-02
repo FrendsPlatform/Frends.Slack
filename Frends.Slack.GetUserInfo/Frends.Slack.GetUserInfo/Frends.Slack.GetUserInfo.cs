@@ -22,7 +22,7 @@ public static class Slack
     /// <param name="connection">Slack connection settings including the OAuth token.</param>
     /// <param name="options">Optional settings such as error handling flags (e.g., ThrowErrorOnFailure and ErrorMessageOnFailure).</param>
     /// <param name="cancellationToken">A cancellation token provided by the Frends Platform.</param>
-    /// <returns>object { bool Success, SlackMember User, object Error { string Message, Exception AdditionalInfo } }</returns>
+    /// <returns>object { bool Success, User User, object Error { string Message, Exception AdditionalInfo } }</returns>
     public static async Task<Result> GetUserInfo(
         [PropertyTab] Input input,
         [PropertyTab] Connection connection,
@@ -66,7 +66,7 @@ public static class Slack
             var userToken = json["user"];
             var profile = userToken?["profile"];
 
-            var user = new SlackMember
+            var user = new User
             {
                 Id = userToken?["id"]?.Value<string>(),
                 Name = userToken?["name"]?.Value<string>(),
