@@ -4,7 +4,7 @@
 
 ### Added
 
-- Added support for .NET 10 alongside .NET 8.
+- Added .NET 10 (net10.0) as a target framework alongside net8.0.
 
 ### Changed
 

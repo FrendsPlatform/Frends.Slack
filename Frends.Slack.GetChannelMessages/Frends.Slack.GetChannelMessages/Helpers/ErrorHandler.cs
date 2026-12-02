@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Frends.Slack.GetChannelMessages.Definitions;
 
 namespace Frends.Slack.GetChannelMessages.Helpers;
