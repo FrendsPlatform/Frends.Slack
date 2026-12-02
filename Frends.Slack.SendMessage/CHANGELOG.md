@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Added support for Frends 6.3+ agents while retaining support for existing .NET 8 agents.
+- Added target framework .NET 10 (net10.0) alongside net8.0 for Frends 6.3+ agents.
 - Errors now show the original failure by default; a custom failure message can still be provided.
 
 ## [2.0.0] - 2026-03-04
