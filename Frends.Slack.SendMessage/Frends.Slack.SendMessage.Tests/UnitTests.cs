@@ -1,24 +1,23 @@
-namespace Frends.Slack.SendMessage.Tests;
-
-using Newtonsoft.Json.Linq;
 using System;
-using System.Threading;
-using Frends.Slack.SendMessage.Definitions;
 using System.IO;
-using dotenv.net;
+using System.Threading;
 using System.Threading.Tasks;
+using dotenv.net;
+using Frends.Slack.SendMessage.Definitions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Frends.Slack.SendMessage.Tests;
 
 [TestClass]
 public class UnitTests
 {
-    private readonly string _token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
-    private readonly string _channelId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_CHANNEL_ID");
+    private readonly string token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
+    private readonly string channelId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_CHANNEL_ID");
 
-    private Connection _connection;
-    private Options _defaultOptions;
-    private Input _textInput;
-    private Input _blocksInput;
+    private Connection connection;
+    private Options defaultOptions;
+    private Input textInput;
+    private Input blocksInput;
 
     [AssemblyInitialize]
     public static void AssemblyInit(TestContext context)
@@ -31,12 +30,12 @@ public class UnitTests
     [TestInitialize]
     public void TestInitialize()
     {
-        _connection = new Connection
+        connection = new Connection
         {
-            Token = _token,
+            Token = token,
         };
 
-        _defaultOptions = new Options
+        defaultOptions = new Options
         {
             ThrowErrorOnFailure = false,
             ErrorMessageOnFailure = "Test error occurred",
@@ -44,16 +43,16 @@ public class UnitTests
             UnfurlMedia = true,
         };
 
-        _textInput = new Input
+        textInput = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Mode = MessageMode.PlainText,
             Text = "Hello from unit tests!",
         };
 
-        _blocksInput = new Input
+        blocksInput = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Mode = MessageMode.Blocks,
             Blocks = @"[{
                 ""type"": ""section"",
@@ -66,9 +65,40 @@ public class UnitTests
     }
 
     [TestMethod]
+    public void ShouldDefaultToOriginalErrorMessage()
+    {
+        var options = new Options();
+
+        Assert.AreEqual(string.Empty, options.ErrorMessageOnFailure);
+        Assert.IsTrue(options.ThrowErrorOnFailure);
+    }
+
+    [TestMethod]
+    public async Task ShouldReturnOriginalErrorWhenCustomMessageIsEmpty()
+    {
+        var options = new Options { ThrowErrorOnFailure = false };
+        var invalidConnection = new Connection { Token = string.Empty };
+
+        var result = await Slack.SendMessage(textInput, invalidConnection, options, CancellationToken.None);
+
+        Assert.IsFalse(result.Success);
+        StringAssert.Contains(result.Error.Message, "Slack token is required");
+        Assert.IsInstanceOfType<ArgumentException>(result.Error.AdditionalInfo);
+    }
+
+    [TestMethod]
+    public async Task ShouldRethrowOriginalErrorWhenCustomMessageIsEmpty()
+    {
+        var invalidConnection = new Connection { Token = string.Empty };
+
+        await Assert.ThrowsExceptionAsync<ArgumentException>(() =>
+            Slack.SendMessage(textInput, invalidConnection, new Options(), CancellationToken.None));
+    }
+
+    [TestMethod]
     public async Task ShouldSendPlainTextMessage()
     {
-        var result = await SendMessage.Slack.SendMessage(_textInput, _connection, _defaultOptions, CancellationToken.None);
+        var result = await SendMessage.Slack.SendMessage(textInput, connection, defaultOptions, CancellationToken.None);
         Assert.IsTrue(result.Success);
         Assert.IsFalse(string.IsNullOrWhiteSpace(result.MessageTs));
     }
@@ -76,7 +106,7 @@ public class UnitTests
     [TestMethod]
     public async Task ShouldSendBlocksMessage()
     {
-        var result = await SendMessage.Slack.SendMessage(_blocksInput, _connection, _defaultOptions, CancellationToken.None);
+        var result = await SendMessage.Slack.SendMessage(blocksInput, connection, defaultOptions, CancellationToken.None);
         Assert.IsTrue(result.Success);
         Assert.IsFalse(string.IsNullOrWhiteSpace(result.MessageTs));
     }
@@ -86,24 +116,24 @@ public class UnitTests
     {
         var parentInput = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Mode = MessageMode.PlainText,
             Text = "Parent message for thread test",
         };
 
-        var parentResult = await SendMessage.Slack.SendMessage(parentInput, _connection, _defaultOptions, CancellationToken.None);
+        var parentResult = await SendMessage.Slack.SendMessage(parentInput, connection, defaultOptions, CancellationToken.None);
         Assert.IsTrue(parentResult.Success);
         Assert.IsFalse(string.IsNullOrWhiteSpace(parentResult.MessageTs));
 
         var replyInput = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Mode = MessageMode.PlainText,
             Text = "Replay message",
             ThreadTs = parentResult.MessageTs,
         };
 
-        var result = await SendMessage.Slack.SendMessage(replyInput, _connection, _defaultOptions, CancellationToken.None);
+        var result = await SendMessage.Slack.SendMessage(replyInput, connection, defaultOptions, CancellationToken.None);
         Assert.IsTrue(result.Success);
     }
 
@@ -112,7 +142,7 @@ public class UnitTests
     {
         var invalidConnection = new Connection { Token = string.Empty };
 
-        var result = await SendMessage.Slack.SendMessage(_textInput, invalidConnection, _defaultOptions, CancellationToken.None);
+        var result = await SendMessage.Slack.SendMessage(textInput, invalidConnection, defaultOptions, CancellationToken.None);
 
         Assert.IsFalse(result.Success);
         StringAssert.Contains(result.Error.Message, "Slack token is required");
@@ -130,11 +160,11 @@ public class UnitTests
 
         await Assert.ThrowsExceptionAsync<Exception>(async () =>
         {
-            await SendMessage.Slack.SendMessage(_textInput, invalidConnection, options, CancellationToken.None);
+            await SendMessage.Slack.SendMessage(textInput, invalidConnection, options, CancellationToken.None);
         });
     }
 
-    // Confirm test behavior visually in Slack — link previews depend on UnfurlLinks and UnfurlMedia settings.
+    // Confirm test behavior visually in Slack ï¿½ link previews depend on UnfurlLinks and UnfurlMedia settings.
     // Note: Slack may unfurl a link only the first time it's posted in a channel to avoid duplication.
     [TestMethod]
     public async Task ShouldRespectUnfurlOptions()
@@ -157,21 +187,21 @@ public class UnitTests
 
         var inputUnfurlFalse = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Mode = MessageMode.PlainText,
             Text = "Unfurl false https://www.youtube.com/watch?v=-ZaXNJ5fuas",
         };
 
         var inputUnfurlTrue = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Mode = MessageMode.PlainText,
             Text = "Unfurl true https://www.youtube.com/watch?v=-ZaXNJ5fuas",
         };
 
-        var resultUnfurlFalse = await Slack.SendMessage(inputUnfurlFalse, _connection, optionsUnfurlFalse, CancellationToken.None);
+        var resultUnfurlFalse = await Slack.SendMessage(inputUnfurlFalse, connection, optionsUnfurlFalse, CancellationToken.None);
         Assert.IsTrue(resultUnfurlFalse.Success);
-        var resultUnfurlTrue = await Slack.SendMessage(inputUnfurlTrue, _connection, optionsUnfurlTrue, CancellationToken.None);
+        var resultUnfurlTrue = await Slack.SendMessage(inputUnfurlTrue, connection, optionsUnfurlTrue, CancellationToken.None);
         Assert.IsTrue(resultUnfurlTrue.Success);
     }
 }

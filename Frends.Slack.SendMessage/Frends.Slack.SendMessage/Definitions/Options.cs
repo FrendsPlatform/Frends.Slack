@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace Frends.Slack.SendMessage.Definitions;
@@ -33,10 +33,10 @@ public class Options
     public bool ThrowErrorOnFailure { get; set; } = true;
 
     /// <summary>
-    /// Message what will be used when error occurs.
+    /// Overrides the error message on failure.
     /// </summary>
-    /// <example>Task failed during execution</example>
+    /// <example>Failed to send message to Slack</example>
     [DisplayFormat(DataFormatString = "Text")]
-    [DefaultValue("Failed to send message to Slack")]
-    public string ErrorMessageOnFailure { get; set; } = "Failed to send message to Slack";
+    [DefaultValue("")]
+    public string ErrorMessageOnFailure { get; set; } = string.Empty;
 }

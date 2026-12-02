@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0] - 2026-12-02
+
+### Changed
+
+- Added support for Frends 6.3+ agents while retaining support for existing .NET 8 agents.
+- Errors now show the original failure by default; a custom failure message can still be provided.
+
 ## [2.0.0] - 2026-03-04
 
 ### Fixed
