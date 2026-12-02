@@ -5,7 +5,7 @@
 ### Changed
 
 - Improved failure reporting when deleting a Slack message; error messages now default to the underlying failure unless overridden.
-- Added support for .NET 10 agents while retaining .NET 8 support.
+- Added net10.0 as a target framework alongside net8.0.
 
 ## [1.1.0] - 2025-08-06
 
