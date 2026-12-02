@@ -1,4 +1,4 @@
-﻿namespace Frends.Slack.GetUserInfo.Definitions;
+namespace Frends.Slack.GetUserInfo.Definitions;
 
 /// <summary>
 /// Result of the task.
