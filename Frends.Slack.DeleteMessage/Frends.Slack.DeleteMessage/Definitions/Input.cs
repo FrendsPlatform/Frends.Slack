@@ -1,4 +1,4 @@
-﻿namespace Frends.Slack.DeleteMessage.Definitions;
+namespace Frends.Slack.DeleteMessage.Definitions;
 
 using System.ComponentModel.DataAnnotations;
 
