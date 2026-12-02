@@ -34,7 +34,7 @@ public class Result
     ///   "Email": "john.doe@example.com"
     /// }
     /// </example>
-    public User User { get; set; }
+    public SlackMember User { get; set; }
 
     /// <summary>
     /// Error that occurred during task execution.

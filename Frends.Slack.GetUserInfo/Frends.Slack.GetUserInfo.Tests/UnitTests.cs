@@ -9,10 +9,10 @@ namespace Frends.Slack.GetUserInfo.Tests;
 [TestClass]
 public class GetUserInfoTests
 {
-    private readonly string _token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
-    private readonly string _validUserId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_USER_ID");
+    private readonly string token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
+    private readonly string validUserId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_USER_ID");
 
-    private Connection _connection;
+    private Connection connection;
 
     [AssemblyInitialize]
     public static void AssemblyInit(TestContext context)
@@ -23,7 +23,7 @@ public class GetUserInfoTests
     [TestInitialize]
     public void Setup()
     {
-        _connection = new Connection { Token = _token };
+        connection = new Connection { Token = token };
     }
 
     [TestMethod]
@@ -31,7 +31,7 @@ public class GetUserInfoTests
     {
         var input = new Input
         {
-            UserId = _validUserId,
+            UserId = validUserId,
         };
 
         var options = new Options
@@ -40,11 +40,11 @@ public class GetUserInfoTests
             ErrorMessageOnFailure = "Failed to get user info",
         };
 
-        var result = await Slack.GetUserInfo(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetUserInfo(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsNotNull(result.User);
-        Assert.AreEqual(_validUserId, result.User.Id);
+        Assert.AreEqual(validUserId, result.User.Id);
         Assert.IsFalse(string.IsNullOrEmpty(result.User.Name));
     }
 
@@ -61,7 +61,7 @@ public class GetUserInfoTests
             ThrowErrorOnFailure = false,
         };
 
-        var result = await Slack.GetUserInfo(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetUserInfo(input, connection, options, CancellationToken.None);
 
         Assert.IsFalse(result.Success);
         Assert.IsNotNull(result.Error);
@@ -81,7 +81,7 @@ public class GetUserInfoTests
             ThrowErrorOnFailure = false,
         };
 
-        var result = await Slack.GetUserInfo(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetUserInfo(input, connection, options, CancellationToken.None);
 
         Assert.IsFalse(result.Success);
         Assert.IsNotNull(result.Error);
@@ -93,7 +93,7 @@ public class GetUserInfoTests
     {
         var input = new Input
         {
-            UserId = _validUserId,
+            UserId = validUserId,
         };
 
         var badConnection = new Connection { Token = null };
@@ -108,5 +108,39 @@ public class GetUserInfoTests
         Assert.IsFalse(result.Success);
         Assert.IsNotNull(result.Error);
         Assert.IsTrue(result.Error.Message.Contains("Slack token is required"));
+    }
+
+    [TestMethod]
+    public async Task ShouldReturnCustomMessageAndOriginalErrorWhenUserIdIsMissing()
+    {
+        var options = new Options
+        {
+            ThrowErrorOnFailure = false,
+            ErrorMessageOnFailure = "Failed to get user info",
+        };
+
+        var result = await Slack.GetUserInfo(
+            new Input { UserId = null },
+            new Connection { Token = "test-token" },
+            options,
+            CancellationToken.None);
+
+        Assert.IsFalse(result.Success);
+        Assert.IsNull(result.User);
+        StringAssert.StartsWith(result.Error.Message, "Failed to get user info: User ID is required");
+        Assert.IsInstanceOfType<ArgumentException>(result.Error.AdditionalInfo);
+    }
+
+    [TestMethod]
+    public async Task ShouldThrowOriginalValidationErrorWhenThrowOnFailureIsEnabled()
+    {
+        var exception = await Assert.ThrowsExactlyAsync<ArgumentException>(
+            () => Slack.GetUserInfo(
+                new Input { UserId = null },
+                new Connection { Token = "test-token" },
+                new Options { ThrowErrorOnFailure = true },
+                CancellationToken.None));
+
+        StringAssert.Contains(exception.Message, "User ID is required");
     }
 }
