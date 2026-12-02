@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0] - 2026-12-02
+
+### Changed
+
+- Added support for .NET 10 while retaining .NET 8 support.
+- Errors now retain their original exception details; by default, the original error message is shown unless a custom error message is set.
+
 ## [2.0.0] - 2026-03-04
 
 ### Fixed
