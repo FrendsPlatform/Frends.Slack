@@ -164,7 +164,7 @@ public class UnitTests
         });
     }
 
-    // Confirm test behavior visually in Slack � link previews depend on UnfurlLinks and UnfurlMedia settings.
+    // Confirm test behavior visually in Slack - link previews depend on UnfurlLinks and UnfurlMedia settings.
     // Note: Slack may unfurl a link only the first time it's posted in a channel to avoid duplication.
     [TestMethod]
     public async Task ShouldRespectUnfurlOptions()
