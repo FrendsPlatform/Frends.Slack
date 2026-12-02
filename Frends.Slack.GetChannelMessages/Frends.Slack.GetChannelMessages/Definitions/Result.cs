@@ -28,7 +28,7 @@ public class Result
     /// List of messages retrieved from the channel
     /// </summary>
     /// <example>[ { Text = "Hello world!", Ts = 7/31/2025 10:04:07 AM, User = "U12345678" } ]</example>
-    public List<SlackMessage> Messages { get; set; }
+    public List<Message> Messages { get; set; }
 
     /// <summary>
     /// Whether more messages are available for pagination
