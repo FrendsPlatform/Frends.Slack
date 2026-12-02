@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -20,19 +20,21 @@ public static class Slack
     /// Task to list channels from a Slack workspace.
     /// [Documentation](https://tasks.frends.com/tasks/frends-tasks/Frends-Slack-ListChannels)
     /// </summary>
+    /// <param name="input">Essential parameters.</param>
     /// <param name="connection">Connection parameters.</param>
     /// <param name="options">Additional parameters.</param>
     /// <param name="cancellationToken">A cancellation token provided by Frends Platform.</param>
     /// <returns>
     /// Result {
     ///     bool Success,
-    ///     Channels (list of Channel),
+    ///     Channels (list of SlackConversation),
     ///     bool HasMore,
     ///     string NextCursor
-    ///     Error Error { string Message, object AdditionalInfo }
+    ///     Error Error { string Message, object AdditionalInfo } or null on success
     /// }
     /// </returns>
     public static async Task<Result> ListChannels(
+    [PropertyTab] Input input,
     [PropertyTab] Connection connection,
     [PropertyTab] Options options,
     CancellationToken cancellationToken)
@@ -42,7 +44,7 @@ public static class Slack
             if (string.IsNullOrWhiteSpace(connection.Token))
                 throw new ArgumentException("Slack token is required", nameof(connection.Token));
 
-            var channels = new List<Channel>();
+            var channels = new List<SlackConversation>();
             var cursor = options.Cursor ?? string.Empty;
             var hasMore = false;
 
@@ -95,7 +97,7 @@ public static class Slack
                         break;
                     }
 
-                    channels.Add(new Channel
+                    channels.Add(new SlackConversation
                     {
                         Id = ch["id"]?.Value<string>(),
                         Name = ch["name"]?.Value<string>(),

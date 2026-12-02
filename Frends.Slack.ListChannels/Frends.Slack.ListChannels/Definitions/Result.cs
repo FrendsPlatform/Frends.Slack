@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace Frends.Slack.ListChannels.Definitions;
 
@@ -34,7 +34,7 @@ public class Result
     /// "IsArchived": true
     /// }
     /// </example>
-    public List<Channel> Channels { get; set; }
+    public List<SlackConversation> Channels { get; set; }
 
     /// <summary>
     /// Indicates whether more channels are available for pagination. If true, additional requests using a cursor may return more channels.

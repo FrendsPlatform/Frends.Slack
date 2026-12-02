@@ -10,8 +10,8 @@ namespace Frends.Slack.ListChannels.Tests;
 [TestClass]
 public class UnitTests
 {
-    private readonly string _token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
-    private Connection _connection;
+    private readonly string token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
+    private Connection connection;
 
     [AssemblyInitialize]
     public static void AssemblyInit(TestContext context)
@@ -22,7 +22,7 @@ public class UnitTests
     [TestInitialize]
     public void Setup()
     {
-        _connection = new Connection { Token = _token };
+        connection = new Connection { Token = token };
     }
 
     [TestMethod]
@@ -34,7 +34,7 @@ public class UnitTests
             Limit = 3,
         };
 
-        var result = await Slack.ListChannels(_connection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(new Input(), connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsNotNull(result.Channels);
@@ -51,7 +51,7 @@ public class UnitTests
             Limit = 3,
         };
 
-        var result = await Slack.ListChannels(_connection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(new Input(), connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsFalse(result.Channels.Any(c => c.IsArchived));
@@ -66,7 +66,7 @@ public class UnitTests
             Limit = 6,
         };
 
-        var result = await Slack.ListChannels(_connection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(new Input(), connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsTrue(result.Channels.Any(c => c.IsArchived));
@@ -81,7 +81,7 @@ public class UnitTests
             ExcludeArchived = true,
         };
 
-        var result = await Slack.ListChannels(_connection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(new Input(), connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsNotNull(result.Channels);
@@ -112,7 +112,11 @@ public class UnitTests
             Cursor = null,
         };
 
-        var firstPageResult = await Slack.ListChannels(_connection, optionsFirstPage, CancellationToken.None);
+        var firstPageResult = await Slack.ListChannels(
+            new Input(),
+            connection,
+            optionsFirstPage,
+            CancellationToken.None);
 
         Assert.IsTrue(firstPageResult.Success);
         Assert.IsTrue(firstPageResult.Channels.Count <= 2);
@@ -131,7 +135,11 @@ public class UnitTests
             Cursor = firstPageResult.NextCursor,
         };
 
-        var secondPageResult = await Slack.ListChannels(_connection, optionsSecondPage, CancellationToken.None);
+        var secondPageResult = await Slack.ListChannels(
+            new Input(),
+            connection,
+            optionsSecondPage,
+            CancellationToken.None);
 
         Assert.IsTrue(secondPageResult.Success);
         Assert.IsTrue(secondPageResult.Channels.Count > 0);
@@ -154,7 +162,7 @@ public class UnitTests
             Limit = 10,
         };
 
-        var result = await Slack.ListChannels(badConnection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(new Input(), badConnection, options, CancellationToken.None);
 
         Assert.IsFalse(result.Success);
         Assert.IsNotNull(result.Error);
@@ -173,7 +181,7 @@ public class UnitTests
 
         await Assert.ThrowsExactlyAsync<Exception>(async () =>
         {
-            await Slack.ListChannels(badConnection, options, CancellationToken.None);
+            await Slack.ListChannels(new Input(), badConnection, options, CancellationToken.None);
         });
     }
 }
