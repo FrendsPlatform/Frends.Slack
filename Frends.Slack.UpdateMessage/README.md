@@ -2,7 +2,7 @@
 
 Task to update existing Slack messages with support for text content, Block Kit formatting, and link/media previews.
 
-[![UpdateMessage_build](https://github.com/FrendsPlatform/Frends.Slack/actions/workflows/UpdateMessage_build_and_test_on_main.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.Slack/actions/workflows/UpdateMessage_build_and_test_on_main.yml)
+[![UpdateMessage_build](https://github.com/FrendsPlatform/Frends.Slack/actions/workflows/UpdateMessage_main_release.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.Slack/actions/workflows/UpdateMessage_main_release.yml)
 ![Coverage](https://app-github-custom-badges.azurewebsites.net/Badge?key=FrendsPlatform/Frends.Slack/Frends.Slack.UpdateMessage|main)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
