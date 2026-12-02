@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Added support for Frends agents running on .NET 10 while retaining .NET 8 compatibility.
+- Added `net10.0` as a target framework alongside `net8.0`.
 - Improved error reporting when retrieving Slack user information fails.
 - **[Breaking Change]** User information is now returned as a `SlackMember` rather than a `User` object.
 
