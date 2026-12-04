@@ -1,23 +1,23 @@
 namespace Frends.Slack.DeleteMessage.Tests;
 
 using System;
-using System.Threading;
-using Frends.Slack.DeleteMessage.Definitions;
 using System.IO;
-using dotenv.net;
+using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using dotenv.net;
+using Frends.Slack.DeleteMessage.Definitions;
 using Frends.Slack.DeleteMessage.Tests.Helpers;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 [TestClass]
 public class UnitTests
 {
-    private readonly string _token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
-    private readonly string _channelId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_CHANNEL_ID");
+    private readonly string token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
+    private readonly string channelId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_CHANNEL_ID");
 
-    private Connection _connection;
-    private Options _defaultOptions;
-    private string _existingMessageTs;
+    private Connection connection;
+    private Options defaultOptions;
+    private string existingMessageTs;
 
     [AssemblyInitialize]
     public static void AssemblyInit(TestContext context)
@@ -30,16 +30,16 @@ public class UnitTests
     [TestInitialize]
     public async Task TestInitialize()
     {
-        _connection = new Connection { Token = _token };
-        _defaultOptions = new Options { ThrowErrorOnFailure = false };
+        connection = new Connection { Token = token };
+        defaultOptions = new Options { ThrowErrorOnFailure = false };
 
         var existingMessageTs = await SlackSendMessage.SendMessage(
             "Message to be deleted",
-            _channelId,
-            _token,
+            channelId,
+            token,
             CancellationToken.None);
 
-        _existingMessageTs = existingMessageTs;
+        this.existingMessageTs = existingMessageTs;
     }
 
     [TestMethod]
@@ -47,15 +47,15 @@ public class UnitTests
     {
         var input = new Input
         {
-            ChannelId = _channelId,
-            MessageTs = _existingMessageTs,
+            ChannelId = channelId,
+            MessageTs = existingMessageTs,
         };
 
         var result = await Slack.DeleteMessage(
-            input, _connection, _defaultOptions, CancellationToken.None);
+            input, connection, defaultOptions, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
-        Assert.AreEqual(_existingMessageTs, result.MessageTs);
+        Assert.AreEqual(existingMessageTs, result.MessageTs);
     }
 
     [TestMethod]
@@ -63,12 +63,12 @@ public class UnitTests
     {
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             MessageTs = string.Empty,
         };
 
         var result = await Slack.DeleteMessage(
-            input, _connection, _defaultOptions, CancellationToken.None);
+            input, connection, defaultOptions, CancellationToken.None);
 
         Assert.IsFalse(result.Success);
         StringAssert.Contains(result.Error.Message, "Message timestamp is required");
@@ -79,12 +79,12 @@ public class UnitTests
     {
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             MessageTs = "1234567890.000000",
         };
 
         var result = await Slack.DeleteMessage(
-            input, _connection, _defaultOptions, CancellationToken.None);
+            input, connection, defaultOptions, CancellationToken.None);
 
         Assert.IsFalse(result.Success);
         StringAssert.Contains(result.Error.Message, "message_not_found");

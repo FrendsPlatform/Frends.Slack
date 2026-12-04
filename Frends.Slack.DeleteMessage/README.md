@@ -2,7 +2,7 @@
 
 Task to delete existing Slack messages.
 
-[![DeleteMessage_build](https://github.com/FrendsPlatform/Frends.Slack/actions/workflows/DeleteMessage_build_and_test_on_main.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.Slack/actions/workflows/DeleteMessage_build_and_test_on_main.yml)
+[![DeleteMessage_build](https://github.com/FrendsPlatform/Frends.Slack/actions/workflows/DeleteMessage_main_release.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.Slack/actions/workflows/DeleteMessage_main_release.yml)
 ![Coverage](https://app-github-custom-badges.azurewebsites.net/Badge?key=FrendsPlatform/Frends.Slack/Frends.Slack.DeleteMessage|main)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
