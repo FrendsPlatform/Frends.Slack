@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Net.Http;
 using System.Threading;
@@ -22,20 +22,7 @@ public static class Slack
     /// <param name="connection">Slack connection settings including the OAuth token.</param>
     /// <param name="options">Optional settings such as error handling flags (e.g., ThrowErrorOnFailure and ErrorMessageOnFailure).</param>
     /// <param name="cancellationToken">A cancellation token provided by the Frends Platform.</param>
-    /// <returns>
-    /// Result {
-    ///     bool Success,
-    ///     User User
-    ///     {
-    ///       "Id": "U012A3CDE",
-    ///       "Name": "john.doe",
-    ///       "RealName": "John Doe",
-    ///       "IsAdmin": true,
-    ///       "Email": "john.doe@example.com"
-    ///     },
-    ///     Error Error { string Message, object AdditionalInfo }
-    /// }
-    /// </returns>
+    /// <returns>object { bool Success, User User, object Error { string Message, Exception AdditionalInfo } }</returns>
     public static async Task<Result> GetUserInfo(
         [PropertyTab] Input input,
         [PropertyTab] Connection connection,
@@ -73,10 +60,7 @@ public static class Slack
                     innerDetails += $" | Provided: {provided}";
 
                 var innerException = new HttpRequestException(innerDetails);
-                return ErrorHandler.Handle(
-                new Exception($"Slack API error: {error}", innerException),
-                options.ThrowErrorOnFailure,
-                options.ErrorMessageOnFailure);
+                return new Exception($"Slack API error: {error}", innerException).Handle(options);
             }
 
             var userToken = json["user"];
@@ -99,10 +83,7 @@ public static class Slack
         }
         catch (Exception ex)
         {
-            return ErrorHandler.Handle(
-                ex,
-                options.ThrowErrorOnFailure,
-                options.ErrorMessageOnFailure);
+            return ex.Handle(options);
         }
     }
 }
