@@ -10,8 +10,8 @@ namespace Frends.Slack.ListChannels.Tests;
 [TestClass]
 public class UnitTests
 {
-    private readonly string _token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
-    private Connection _connection;
+    private readonly string token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
+    private Connection connection;
 
     [AssemblyInitialize]
     public static void AssemblyInit(TestContext context)
@@ -22,19 +22,22 @@ public class UnitTests
     [TestInitialize]
     public void Setup()
     {
-        _connection = new Connection { Token = _token };
+        connection = new Connection { Token = token };
     }
 
     [TestMethod]
     public async Task ShouldFetchPublicChannels_Basic()
     {
+        var input = new Input
+        {
+            Limit = 3,
+        };
         var options = new Options
         {
             ExcludeArchived = true,
-            Limit = 3,
         };
 
-        var result = await Slack.ListChannels(_connection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsNotNull(result.Channels);
@@ -45,13 +48,16 @@ public class UnitTests
     [TestMethod]
     public async Task ShouldNotIncludeArchivedChannels_WhenExcluded()
     {
+        var input = new Input
+        {
+            Limit = 3,
+        };
         var options = new Options
         {
             ExcludeArchived = true,
-            Limit = 3,
         };
 
-        var result = await Slack.ListChannels(_connection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsFalse(result.Channels.Any(c => c.IsArchived));
@@ -60,13 +66,16 @@ public class UnitTests
     [TestMethod]
     public async Task ShouldIncludeArchivedChannels_WhenOptionIsFalse()
     {
+        var input = new Input
+        {
+            Limit = 6,
+        };
         var options = new Options
         {
             ExcludeArchived = false,
-            Limit = 6,
         };
 
-        var result = await Slack.ListChannels(_connection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsTrue(result.Channels.Any(c => c.IsArchived));
@@ -75,13 +84,16 @@ public class UnitTests
     [TestMethod]
     public async Task ShouldListLimitedChannels_AndSetHasMoreCorrectly()
     {
-        var options = new Options
+        var input = new Input
         {
             Limit = 2,
+        };
+        var options = new Options
+        {
             ExcludeArchived = true,
         };
 
-        var result = await Slack.ListChannels(_connection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsNotNull(result.Channels);
@@ -105,14 +117,21 @@ public class UnitTests
     public async Task ShouldFetchNextPage_WhenCursorProvided()
     {
         // First, get first 2 channels with HasMore and cursor
-        var optionsFirstPage = new Options
+        var inputFirstPage = new Input
         {
             Limit = 2,
-            ExcludeArchived = true,
             Cursor = null,
         };
+        var optionsFirstPage = new Options
+        {
+            ExcludeArchived = true,
+        };
 
-        var firstPageResult = await Slack.ListChannels(_connection, optionsFirstPage, CancellationToken.None);
+        var firstPageResult = await Slack.ListChannels(
+            inputFirstPage,
+            connection,
+            optionsFirstPage,
+            CancellationToken.None);
 
         Assert.IsTrue(firstPageResult.Success);
         Assert.IsTrue(firstPageResult.Channels.Count <= 2);
@@ -124,14 +143,21 @@ public class UnitTests
         }
 
         // Then fetch next page using NextCursor
-        var optionsSecondPage = new Options
+        var inputSecondPage = new Input
         {
             Limit = 2,
-            ExcludeArchived = true,
             Cursor = firstPageResult.NextCursor,
         };
+        var optionsSecondPage = new Options
+        {
+            ExcludeArchived = true,
+        };
 
-        var secondPageResult = await Slack.ListChannels(_connection, optionsSecondPage, CancellationToken.None);
+        var secondPageResult = await Slack.ListChannels(
+            inputSecondPage,
+            connection,
+            optionsSecondPage,
+            CancellationToken.None);
 
         Assert.IsTrue(secondPageResult.Success);
         Assert.IsTrue(secondPageResult.Channels.Count > 0);
@@ -151,10 +177,9 @@ public class UnitTests
         var options = new Options
         {
             ThrowErrorOnFailure = false,
-            Limit = 10,
         };
 
-        var result = await Slack.ListChannels(badConnection, options, CancellationToken.None);
+        var result = await Slack.ListChannels(new Input { Limit = 10 }, badConnection, options, CancellationToken.None);
 
         Assert.IsFalse(result.Success);
         Assert.IsNotNull(result.Error);
@@ -168,12 +193,11 @@ public class UnitTests
         var options = new Options
         {
             ThrowErrorOnFailure = true,
-            Limit = 10,
         };
 
         await Assert.ThrowsExactlyAsync<Exception>(async () =>
         {
-            await Slack.ListChannels(badConnection, options, CancellationToken.None);
+            await Slack.ListChannels(new Input { Limit = 10 }, badConnection, options, CancellationToken.None);
         });
     }
 }

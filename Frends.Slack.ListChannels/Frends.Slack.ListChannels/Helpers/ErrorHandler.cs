@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Frends.Slack.ListChannels.Definitions;
 
 namespace Frends.Slack.ListChannels.Helpers;

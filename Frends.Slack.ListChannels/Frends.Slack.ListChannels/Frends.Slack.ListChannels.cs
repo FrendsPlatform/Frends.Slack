@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -20,19 +20,21 @@ public static class Slack
     /// Task to list channels from a Slack workspace.
     /// [Documentation](https://tasks.frends.com/tasks/frends-tasks/Frends-Slack-ListChannels)
     /// </summary>
+    /// <param name="input">Essential parameters.</param>
     /// <param name="connection">Connection parameters.</param>
     /// <param name="options">Additional parameters.</param>
     /// <param name="cancellationToken">A cancellation token provided by Frends Platform.</param>
     /// <returns>
     /// Result {
     ///     bool Success,
-    ///     Channels (list of Channel),
+    ///     Channels (list of SlackConversation),
     ///     bool HasMore,
     ///     string NextCursor
-    ///     Error Error { string Message, object AdditionalInfo }
+    ///     Error Error { string Message, object AdditionalInfo } or null on success
     /// }
     /// </returns>
     public static async Task<Result> ListChannels(
+    [PropertyTab] Input input,
     [PropertyTab] Connection connection,
     [PropertyTab] Options options,
     CancellationToken cancellationToken)
@@ -42,8 +44,8 @@ public static class Slack
             if (string.IsNullOrWhiteSpace(connection.Token))
                 throw new ArgumentException("Slack token is required", nameof(connection.Token));
 
-            var channels = new List<Channel>();
-            var cursor = options.Cursor ?? string.Empty;
+            var channels = new List<SlackConversation>();
+            var cursor = input.Cursor ?? string.Empty;
             var hasMore = false;
 
             using var client = new HttpClient();
@@ -55,7 +57,7 @@ public static class Slack
                 var queryParams = new Dictionary<string, string>
                 {
                     ["exclude_archived"] = options.ExcludeArchived.ToString().ToLowerInvariant(),
-                    ["limit"] = options.Limit.ToString(),
+                    ["limit"] = input.Limit.ToString(),
                 };
 
                 if (!string.IsNullOrEmpty(cursor))
@@ -90,12 +92,12 @@ public static class Slack
 
                 foreach (var ch in json["channels"] ?? Enumerable.Empty<JToken>())
                 {
-                    if (channels.Count >= options.Limit)
+                    if (channels.Count >= input.Limit)
                     {
                         break;
                     }
 
-                    channels.Add(new Channel
+                    channels.Add(new SlackConversation
                     {
                         Id = ch["id"]?.Value<string>(),
                         Name = ch["name"]?.Value<string>(),
@@ -106,7 +108,7 @@ public static class Slack
                 cursor = json["response_metadata"]?["next_cursor"]?.Value<string>() ?? string.Empty;
                 hasMore = !string.IsNullOrEmpty(cursor);
 
-                if (channels.Count >= options.Limit)
+                if (channels.Count >= input.Limit)
                     break;
             }
             while (hasMore);

@@ -1,0 +1,23 @@
+[
+  {
+    "Task": "Frends.Slack.ListChannels",
+    "Migrations": [
+      {
+        "Version": "2.0.0",
+        "Description": "Moved Limit and Cursor from Options to Input",
+        "Migration": [
+          {
+            "Type": "Copy",
+            "Source": "Options.Limit",
+            "Target": "Input.Limit"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.Cursor",
+            "Target": "Input.Cursor"
+          }
+        ]
+      }
+    ]
+  }
+]
