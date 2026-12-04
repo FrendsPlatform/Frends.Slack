@@ -1,6 +1,5 @@
-﻿namespace Frends.Slack.UpdateMessage.Definitions;
+namespace Frends.Slack.UpdateMessage.Definitions;
 
-using Newtonsoft.Json.Linq;
 using System.ComponentModel.DataAnnotations;
 
 /// <summary>

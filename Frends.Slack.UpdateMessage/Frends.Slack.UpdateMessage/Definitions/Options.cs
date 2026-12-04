@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace Frends.Slack.UpdateMessage.Definitions;
@@ -37,6 +37,6 @@ public class Options
     /// </summary>
     /// <example>Task failed during execution</example>
     [DisplayFormat(DataFormatString = "Text")]
-    [DefaultValue("Failed to update message")]
-    public string ErrorMessageOnFailure { get; set; } = "Failed to update message";
+    [DefaultValue("")]
+    public string ErrorMessageOnFailure { get; set; } = string.Empty;
 }

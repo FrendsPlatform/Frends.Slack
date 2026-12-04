@@ -1,4 +1,4 @@
-﻿namespace Frends.Slack.UpdateMessage.Definitions
+namespace Frends.Slack.UpdateMessage.Definitions
 {
     /// <summary>
     /// Message format mode
