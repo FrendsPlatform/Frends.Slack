@@ -34,10 +34,10 @@ public static class Slack
     /// }
     /// </returns>
     public static async Task<Result> ListChannels(
-    [PropertyTab] Input input,
-    [PropertyTab] Connection connection,
-    [PropertyTab] Options options,
-    CancellationToken cancellationToken)
+        [PropertyTab] Input input,
+        [PropertyTab] Connection connection,
+        [PropertyTab] Options options,
+        CancellationToken cancellationToken)
     {
         try
         {
@@ -46,7 +46,7 @@ public static class Slack
 
             var channels = new List<SlackConversation>();
             var cursor = input.Cursor ?? string.Empty;
-            var hasMore = false;
+            bool hasMore;
 
             using var client = new HttpClient();
             client.DefaultRequestHeaders.Authorization =
@@ -64,7 +64,9 @@ public static class Slack
                     queryParams["cursor"] = cursor;
 
                 var requestUrl = "https://slack.com/api/conversations.list?" +
-                                 string.Join("&", queryParams.Select(kvp => $"{kvp.Key}={Uri.EscapeDataString(kvp.Value)}"));
+                                 string.Join(
+                                     "&",
+                                     queryParams.Select(kvp => $"{kvp.Key}={Uri.EscapeDataString(kvp.Value)}"));
 
                 var response = await client.GetAsync(requestUrl, cancellationToken);
                 var content = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -84,10 +86,7 @@ public static class Slack
 
                     var innerException = new HttpRequestException(innerDetails);
 
-                    return ErrorHandler.Handle(
-                        new Exception($"Slack API error: {error}"),
-                        options.ThrowErrorOnFailure,
-                        options.ErrorMessageOnFailure);
+                    throw new Exception($"Slack API error: {error}", innerException);
                 }
 
                 foreach (var ch in json["channels"] ?? Enumerable.Empty<JToken>())
@@ -97,12 +96,13 @@ public static class Slack
                         break;
                     }
 
-                    channels.Add(new SlackConversation
-                    {
-                        Id = ch["id"]?.Value<string>(),
-                        Name = ch["name"]?.Value<string>(),
-                        IsArchived = ch["is_archived"]?.Value<bool>() ?? false,
-                    });
+                    channels.Add(
+                        new SlackConversation
+                        {
+                            Id = ch["id"]?.Value<string>(),
+                            Name = ch["name"]?.Value<string>(),
+                            IsArchived = ch["is_archived"]?.Value<bool>() ?? false,
+                        });
                 }
 
                 cursor = json["response_metadata"]?["next_cursor"]?.Value<string>() ?? string.Empty;
@@ -123,10 +123,7 @@ public static class Slack
         }
         catch (Exception ex)
         {
-            return ErrorHandler.Handle(
-                ex,
-                options.ThrowErrorOnFailure,
-                options.ErrorMessageOnFailure);
+            return ex.Handle(options);
         }
     }
 }
