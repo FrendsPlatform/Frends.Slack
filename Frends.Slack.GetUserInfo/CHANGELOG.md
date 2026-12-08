@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.0] - 2026-12-06
+
+### Changed
+
+- **[Breaking Change]** New error handler changes Exceptions types thrown by the task.
+
 ## [1.1.0] - 2026-12-02
 
 ### Changed
