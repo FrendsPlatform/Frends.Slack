@@ -1,4 +1,4 @@
-﻿namespace Frends.Slack.DeleteMessage.Definitions;
+namespace Frends.Slack.DeleteMessage.Definitions;
 
 /// <summary>
 /// Result of the task.

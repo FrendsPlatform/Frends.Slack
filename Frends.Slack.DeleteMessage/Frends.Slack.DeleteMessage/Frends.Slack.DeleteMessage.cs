@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Net.Http;
 using System.Threading;
@@ -74,10 +74,7 @@ public static class Slack
         }
         catch (Exception ex)
         {
-            return ErrorHandler.Handle(
-                ex,
-                options.ThrowErrorOnFailure,
-                options.ErrorMessageOnFailure);
+            return ex.Handle(options);
         }
     }
 }
