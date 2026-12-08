@@ -12,10 +12,10 @@ namespace Frends.Slack.GetChannelMessages.Tests;
 [TestClass]
 public class GetChannelMessagesTests
 {
-    private readonly string _token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
-    private readonly string _channelId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_CHANNEL_ID");
+    private readonly string token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
+    private readonly string channelId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_CHANNEL_ID");
 
-    private Connection _connection;
+    private Connection connection;
 
     [AssemblyInitialize]
     public static void AssemblyInit(TestContext context)
@@ -26,7 +26,7 @@ public class GetChannelMessagesTests
     [TestInitialize]
     public void Setup()
     {
-        _connection = new Connection { Token = _token };
+        connection = new Connection { Token = token };
     }
 
     [TestMethod]
@@ -34,7 +34,7 @@ public class GetChannelMessagesTests
     {
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
         };
 
         var options = new Options
@@ -43,7 +43,7 @@ public class GetChannelMessagesTests
             ThrowErrorOnFailure = false,
         };
 
-        var result = await Slack.GetChannelMessages(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetChannelMessages(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsNotNull(result.Messages);
@@ -55,13 +55,13 @@ public class GetChannelMessagesTests
     {
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Limit = 2,
         };
 
         var options = new Options { IncludeThreads = false };
 
-        var result = await Slack.GetChannelMessages(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetChannelMessages(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsNotNull(result.Messages);
@@ -77,7 +77,7 @@ public class GetChannelMessagesTests
 
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Limit = 5,
             Latest = now,
             Oldest = oneHourAgo,
@@ -85,7 +85,7 @@ public class GetChannelMessagesTests
 
         var options = new Options { IncludeThreads = false };
 
-        var result = await Slack.GetChannelMessages(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetChannelMessages(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsNotNull(result.Messages);
@@ -96,14 +96,14 @@ public class GetChannelMessagesTests
     public async Task ShouldIncludeThreadReplies_WhenOptionEnabled()
     {
         // Send a thread message first
-        var rootTs = await SlackSendMessage.SendMessage("Thread root", _channelId, _token, CancellationToken.None);
+        var rootTs = await SlackSendMessage.SendMessage("Thread root", channelId, token, CancellationToken.None);
 
         // Send a reply
-        await SlackSendMessage.SendMessage("Thread reply", _channelId, _token, CancellationToken.None, rootTs);
+        await SlackSendMessage.SendMessage("Thread reply", channelId, token, CancellationToken.None, rootTs);
 
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Limit = 10,
         };
 
@@ -112,7 +112,7 @@ public class GetChannelMessagesTests
             IncludeThreads = true,
         };
 
-        var result = await Slack.GetChannelMessages(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetChannelMessages(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsTrue(result.Messages.Any(m => m.Text.Contains("Thread reply")));
@@ -123,7 +123,7 @@ public class GetChannelMessagesTests
     {
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Oldest = DateTimeOffset.UtcNow.AddDays(5).ToUnixTimeSeconds().ToString(),
             Latest = DateTimeOffset.UtcNow.AddDays(6).ToUnixTimeSeconds().ToString(),
             Limit = 5,
@@ -131,7 +131,7 @@ public class GetChannelMessagesTests
 
         var options = new Options { IncludeThreads = false };
 
-        var result = await Slack.GetChannelMessages(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetChannelMessages(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsTrue(result.Messages.Count == 0);
@@ -142,13 +142,13 @@ public class GetChannelMessagesTests
     {
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Limit = 1,
         };
 
         var options = new Options();
 
-        var result = await Slack.GetChannelMessages(input, _connection, options, CancellationToken.None);
+        var result = await Slack.GetChannelMessages(input, connection, options, CancellationToken.None);
 
         Assert.IsTrue(result.Success);
         Assert.IsTrue(result.HasMore || result.Messages.Count <= 1);
@@ -159,7 +159,7 @@ public class GetChannelMessagesTests
     {
         var input = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             Limit = 5,
         };
 

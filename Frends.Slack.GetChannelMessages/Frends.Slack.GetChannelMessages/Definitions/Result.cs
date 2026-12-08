@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace Frends.Slack.GetChannelMessages.Definitions;
 
@@ -27,6 +27,7 @@ public class Result
     /// <summary>
     /// List of messages retrieved from the channel
     /// </summary>
+    /// <example>[ { Text = "Hello world!", Ts = 7/31/2025 10:04:07 AM, User = "U12345678" } ]</example>
     public List<Message> Messages { get; set; }
 
     /// <summary>

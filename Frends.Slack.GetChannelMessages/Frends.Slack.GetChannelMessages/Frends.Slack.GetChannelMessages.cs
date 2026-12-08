@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -61,7 +61,9 @@ public static class Slack
                 queryParams["oldest"] = input.Oldest;
 
             var requestUrl = "https://slack.com/api/conversations.history?" +
-                             string.Join("&", queryParams.Select(kvp => $"{kvp.Key}={Uri.EscapeDataString(kvp.Value)}"));
+                             string.Join(
+                                 "&",
+                                 queryParams.Select(kvp => $"{kvp.Key}={Uri.EscapeDataString(kvp.Value)}"));
 
             using var client = new HttpClient();
             client.DefaultRequestHeaders.Authorization =
@@ -84,15 +86,19 @@ public static class Slack
                 var mainMessage = new Message
                 {
                     Text = msg["text"]?.Value<string>(),
-                    Ts = msg["ts"] != null ? Helper.SlackTimestampToDateTime(msg["ts"].Value<string>()) : (DateTime?)null,
+                    Ts = msg["ts"] != null
+                        ? Helper.SlackTimestampToDateTime(msg["ts"].Value<string>())
+                        : (DateTime?)null,
                     User = msg["user"]?.Value<string>(),
                 };
                 messages.Add(mainMessage);
 
-                if (options.IncludeThreads && msg["thread_ts"] != null && msg["thread_ts"].Value<string>() == msg["ts"].Value<string>())
+                if (options.IncludeThreads && msg["thread_ts"] != null &&
+                    msg["thread_ts"].Value<string>() == msg["ts"].Value<string>())
                 {
                     var threadTs = msg["thread_ts"].Value<string>();
-                    var threadUrl = $"https://slack.com/api/conversations.replies?channel={Uri.EscapeDataString(input.ChannelId)}&ts={Uri.EscapeDataString(threadTs)}";
+                    var threadUrl =
+                        $"https://slack.com/api/conversations.replies?channel={Uri.EscapeDataString(input.ChannelId)}&ts={Uri.EscapeDataString(threadTs)}";
 
                     var threadResponse = await client.GetAsync(threadUrl, cancellationToken);
                     var threadContent = await threadResponse.Content.ReadAsStringAsync(cancellationToken);
@@ -104,12 +110,15 @@ public static class Slack
                         {
                             if (reply["ts"]?.Value<string>() != msg["ts"]?.Value<string>())
                             {
-                                messages.Add(new Message
-                                {
-                                    Text = reply["text"]?.Value<string>(),
-                                    Ts = reply["ts"] != null ? Helper.SlackTimestampToDateTime(reply["ts"].Value<string>()) : (DateTime?)null,
-                                    User = reply["user"]?.Value<string>(),
-                                });
+                                messages.Add(
+                                    new Message
+                                    {
+                                        Text = reply["text"]?.Value<string>(),
+                                        Ts = reply["ts"] != null
+                                            ? Helper.SlackTimestampToDateTime(reply["ts"].Value<string>())
+                                            : (DateTime?)null,
+                                        User = reply["user"]?.Value<string>(),
+                                    });
                             }
                         }
                     }
@@ -125,10 +134,7 @@ public static class Slack
         }
         catch (Exception ex)
         {
-            return ErrorHandler.Handle(
-                ex,
-                options.ThrowErrorOnFailure,
-                options.ErrorMessageOnFailure);
+            return ex.Handle(options);
         }
     }
 }
