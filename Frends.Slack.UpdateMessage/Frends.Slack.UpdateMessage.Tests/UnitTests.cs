@@ -1,27 +1,25 @@
-namespace Frends.Slack.UpdateMessage.Tests;
-
-using Newtonsoft.Json.Linq;
 using System;
-using System.Threading;
-using Frends.Slack.UpdateMessage.Definitions;
 using System.IO;
-using dotenv.net;
+using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Frends.Slack.UpdateMessage.Helpers;
+using dotenv.net;
+using Frends.Slack.UpdateMessage.Definitions;
 using Frends.Slack.UpdateMessage.Tests.Helpers;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Frends.Slack.UpdateMessage.Tests;
 
 [TestClass]
 public class UnitTests
 {
-    private readonly string _token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
-    private readonly string _channelId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_CHANNEL_ID");
+    private readonly string token = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_TOKEN");
+    private readonly string channelId = Environment.GetEnvironmentVariable("FRENDS_SLACK_TEST_CHANNEL_ID");
 
-    private Connection _connection;
-    private Options _defaultOptions;
-    private Input _textInput;
-    private Input _blocksInput;
-    private string _existingMessageTs; // Track message timestamp for updates
+    private Connection connection;
+    private Options defaultOptions;
+    private Input textInput;
+    private Input blocksInput;
+    private string existingMessageTs; // Track message timestamp for updates
 
     [AssemblyInitialize]
     public static void AssemblyInit(TestContext context)
@@ -34,9 +32,9 @@ public class UnitTests
     [TestInitialize]
     public async Task TestInitialize()
     {
-        _connection = new Connection { Token = _token };
+        connection = new Connection { Token = token };
 
-        _defaultOptions = new Options
+        defaultOptions = new Options
         {
             ThrowErrorOnFailure = false,
             ErrorMessageOnFailure = "Test error occurred",
@@ -46,23 +44,23 @@ public class UnitTests
 
         var existingMessageTs = await SlackSendMessage.SendMessage(
             "Initial message to be updated",
-            _channelId,
-            _token,
+            channelId,
+            token,
             CancellationToken.None);
 
-        _existingMessageTs = existingMessageTs;
+        this.existingMessageTs = existingMessageTs;
 
-        _textInput = new Input
+        textInput = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             MessageTs = existingMessageTs,
             Mode = MessageMode.PlainText,
             Text = "Updated plain text content",
         };
 
-        _blocksInput = new Input
+        blocksInput = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             MessageTs = existingMessageTs,
             Mode = MessageMode.Blocks,
             Blocks = @"[{
@@ -79,26 +77,26 @@ public class UnitTests
     public async Task ShouldUpdatePlainTextMessage()
     {
         var result = await Slack.UpdateMessage(
-            _textInput,
-            _connection,
-            _defaultOptions,
+            textInput,
+            connection,
+            defaultOptions,
             CancellationToken.None);
 
         Assert.IsTrue(result.Success);
-        Assert.AreEqual(_existingMessageTs, result.MessageTs);
+        Assert.AreEqual(existingMessageTs, result.MessageTs);
     }
 
     [TestMethod]
     public async Task ShouldUpdateBlocksMessage()
     {
         var result = await Slack.UpdateMessage(
-            _blocksInput,
-            _connection,
-            _defaultOptions,
+            blocksInput,
+            connection,
+            defaultOptions,
             CancellationToken.None);
 
         Assert.IsTrue(result.Success);
-        Assert.AreEqual(_existingMessageTs, result.MessageTs);
+        Assert.AreEqual(existingMessageTs, result.MessageTs);
     }
 
     [TestMethod]
@@ -106,7 +104,7 @@ public class UnitTests
     {
         var invalidInput = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             MessageTs = string.Empty,
             Mode = MessageMode.PlainText,
             Text = "This should fail",
@@ -114,8 +112,8 @@ public class UnitTests
 
         var result = await Slack.UpdateMessage(
             invalidInput,
-            _connection,
-            _defaultOptions,
+            connection,
+            defaultOptions,
             CancellationToken.None);
 
         Assert.IsFalse(result.Success);
@@ -133,15 +131,15 @@ public class UnitTests
 
         var input = new Input
         {
-            ChannelId = _channelId,
-            MessageTs = _existingMessageTs,
+            ChannelId = channelId,
+            MessageTs = existingMessageTs,
             Mode = MessageMode.PlainText,
             Text = "Updated with unfurl disabled https://example.com",
         };
 
         var result = await Slack.UpdateMessage(
             input,
-            _connection,
+            connection,
             options,
             CancellationToken.None);
 
@@ -153,7 +151,7 @@ public class UnitTests
     {
         var invalidInput = new Input
         {
-            ChannelId = _channelId,
+            ChannelId = channelId,
             MessageTs = "1234567890.000000",
             Mode = MessageMode.PlainText,
             Text = "This message doesn't exist",
@@ -161,8 +159,8 @@ public class UnitTests
 
         var result = await Slack.UpdateMessage(
             invalidInput,
-            _connection,
-            _defaultOptions,
+            connection,
+            defaultOptions,
             CancellationToken.None);
 
         Assert.IsFalse(result.Success);

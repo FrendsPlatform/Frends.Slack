@@ -1,10 +1,8 @@
-﻿using System;
+using System;
 using System.ComponentModel;
-using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 using Frends.Slack.UpdateMessage.Definitions;
 using Frends.Slack.UpdateMessage.Helpers;
 using Newtonsoft.Json.Linq;
@@ -62,14 +60,7 @@ public static class Slack
             }
             else
             {
-                try
-                {
-                    payload["blocks"] = JArray.Parse(input.Blocks);
-                }
-                catch (Exception)
-                {
-                    throw new ArgumentException("Blocks must be a valid JSON array", nameof(input.Blocks));
-                }
+                payload["blocks"] = ParseBlocks(input.Blocks);
             }
 
             using (var client = new HttpClient())
@@ -100,10 +91,19 @@ public static class Slack
         }
         catch (Exception ex)
         {
-            return ErrorHandler.Handle(
-                ex,
-                options.ThrowErrorOnFailure,
-                options.ErrorMessageOnFailure);
+            return ex.Handle(options);
+        }
+    }
+
+    private static JArray ParseBlocks(string blocks)
+    {
+        try
+        {
+            return JArray.Parse(blocks);
+        }
+        catch (Exception ex)
+        {
+            throw new ArgumentException("Blocks must be a valid JSON array", nameof(blocks), ex);
         }
     }
 }
