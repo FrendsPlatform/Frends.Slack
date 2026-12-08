@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -20,31 +20,33 @@ public static class Slack
     /// Task to list channels from a Slack workspace.
     /// [Documentation](https://tasks.frends.com/tasks/frends-tasks/Frends-Slack-ListChannels)
     /// </summary>
+    /// <param name="input">Essential parameters.</param>
     /// <param name="connection">Connection parameters.</param>
     /// <param name="options">Additional parameters.</param>
     /// <param name="cancellationToken">A cancellation token provided by Frends Platform.</param>
     /// <returns>
     /// Result {
     ///     bool Success,
-    ///     Channels (list of Channel),
+    ///     Channels (list of SlackConversation),
     ///     bool HasMore,
     ///     string NextCursor
-    ///     Error Error { string Message, object AdditionalInfo }
+    ///     Error Error { string Message, object AdditionalInfo } or null on success
     /// }
     /// </returns>
     public static async Task<Result> ListChannels(
-    [PropertyTab] Connection connection,
-    [PropertyTab] Options options,
-    CancellationToken cancellationToken)
+        [PropertyTab] Input input,
+        [PropertyTab] Connection connection,
+        [PropertyTab] Options options,
+        CancellationToken cancellationToken)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(connection.Token))
                 throw new ArgumentException("Slack token is required", nameof(connection.Token));
 
-            var channels = new List<Channel>();
-            var cursor = options.Cursor ?? string.Empty;
-            var hasMore = false;
+            var channels = new List<SlackConversation>();
+            var cursor = input.Cursor ?? string.Empty;
+            bool hasMore;
 
             using var client = new HttpClient();
             client.DefaultRequestHeaders.Authorization =
@@ -55,14 +57,16 @@ public static class Slack
                 var queryParams = new Dictionary<string, string>
                 {
                     ["exclude_archived"] = options.ExcludeArchived.ToString().ToLowerInvariant(),
-                    ["limit"] = options.Limit.ToString(),
+                    ["limit"] = input.Limit.ToString(),
                 };
 
                 if (!string.IsNullOrEmpty(cursor))
                     queryParams["cursor"] = cursor;
 
                 var requestUrl = "https://slack.com/api/conversations.list?" +
-                                 string.Join("&", queryParams.Select(kvp => $"{kvp.Key}={Uri.EscapeDataString(kvp.Value)}"));
+                                 string.Join(
+                                     "&",
+                                     queryParams.Select(kvp => $"{kvp.Key}={Uri.EscapeDataString(kvp.Value)}"));
 
                 var response = await client.GetAsync(requestUrl, cancellationToken);
                 var content = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -82,31 +86,29 @@ public static class Slack
 
                     var innerException = new HttpRequestException(innerDetails);
 
-                    return ErrorHandler.Handle(
-                        new Exception($"Slack API error: {error}"),
-                        options.ThrowErrorOnFailure,
-                        options.ErrorMessageOnFailure);
+                    throw new Exception($"Slack API error: {error}", innerException);
                 }
 
                 foreach (var ch in json["channels"] ?? Enumerable.Empty<JToken>())
                 {
-                    if (channels.Count >= options.Limit)
+                    if (channels.Count >= input.Limit)
                     {
                         break;
                     }
 
-                    channels.Add(new Channel
-                    {
-                        Id = ch["id"]?.Value<string>(),
-                        Name = ch["name"]?.Value<string>(),
-                        IsArchived = ch["is_archived"]?.Value<bool>() ?? false,
-                    });
+                    channels.Add(
+                        new SlackConversation
+                        {
+                            Id = ch["id"]?.Value<string>(),
+                            Name = ch["name"]?.Value<string>(),
+                            IsArchived = ch["is_archived"]?.Value<bool>() ?? false,
+                        });
                 }
 
                 cursor = json["response_metadata"]?["next_cursor"]?.Value<string>() ?? string.Empty;
                 hasMore = !string.IsNullOrEmpty(cursor);
 
-                if (channels.Count >= options.Limit)
+                if (channels.Count >= input.Limit)
                     break;
             }
             while (hasMore);
@@ -121,10 +123,7 @@ public static class Slack
         }
         catch (Exception ex)
         {
-            return ErrorHandler.Handle(
-                ex,
-                options.ThrowErrorOnFailure,
-                options.ErrorMessageOnFailure);
+            return ex.Handle(options);
         }
     }
 }

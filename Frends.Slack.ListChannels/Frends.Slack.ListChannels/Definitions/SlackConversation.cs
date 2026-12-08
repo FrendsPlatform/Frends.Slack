@@ -1,9 +1,9 @@
-﻿namespace Frends.Slack.ListChannels.Definitions;
+namespace Frends.Slack.ListChannels.Definitions;
 
 /// <summary>
-/// Represents a single Slack channel, including its unique identifier, name, and archived status.
+/// Represents a Slack channel, including its unique identifier, name, and archived status.
 /// </summary>
-public class Channel
+public class SlackConversation
 {
     /// <summary>
     /// The unique identifier of the channel.

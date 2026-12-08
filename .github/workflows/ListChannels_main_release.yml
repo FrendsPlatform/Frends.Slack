@@ -1,4 +1,6 @@
-name: ListChannels_build_main
+name: ListChannels main release
+permissions:
+  contents: write
 
 on:
   push:
@@ -6,15 +8,18 @@ on:
       - main
     paths:
       - 'Frends.Slack.ListChannels/**'
+      - '.github/workflows/ListChannels*.yml'
   workflow_dispatch:
 
 jobs:
-  build:
-    uses: FrendsPlatform/FrendsTasks/.github/workflows/linux_build_main.yml@main
+  main_pipeline:
+    uses: FrendsPlatform/FrendsTasks/.github/workflows/official_task_pipeline.yml@main
     with:
+      workflow_mode: main
+      os: all
       workdir: Frends.Slack.ListChannels
       env_var_name_1: FRENDS_SLACK_TEST_TOKEN
-      dotnet_version: 8.0.x
     secrets:
       badge_service_api_key: ${{ secrets.BADGE_SERVICE_API_KEY }}
+      target_feed_api_key: ${{ secrets.TASKS_FEED_API_KEY }}
       env_var_value_1: ${{ secrets.FRENDS_SLACK_TEST_TOKEN }}
