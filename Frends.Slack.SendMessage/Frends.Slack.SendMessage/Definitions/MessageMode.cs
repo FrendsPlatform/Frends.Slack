@@ -1,4 +1,4 @@
-﻿namespace Frends.Slack.SendMessage.Definitions
+namespace Frends.Slack.SendMessage.Definitions
 {
     /// <summary>
     /// Message format mode

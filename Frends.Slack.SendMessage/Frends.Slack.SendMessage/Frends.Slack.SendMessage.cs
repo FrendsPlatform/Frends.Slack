@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Net.Http;
 using System.Threading;
@@ -22,7 +22,7 @@ public static class Slack
     /// <param name="connection">Connection parameters.</param>
     /// <param name="options">Additional parameters.</param>
     /// <param name="cancellationToken">A cancellation token provided by Frends Platform.</param>
-    /// <returns>object { bool Success, string MessageTs, Error Error { string Message, Exception AdditionalInfo } }</returns>
+    /// <returns>object { bool Success, string MessageTs, object Error { string Message, Exception AdditionalInfo } }</returns>
     public static async Task<Result> SendMessage(
         [PropertyTab] Input input,
         [PropertyTab] Connection connection,
@@ -99,10 +99,7 @@ public static class Slack
         }
         catch (Exception ex)
         {
-            return ErrorHandler.Handle(
-                ex,
-                options.ThrowErrorOnFailure,
-                options.ErrorMessageOnFailure);
+            return ex.Handle(options);
         }
     }
 }
